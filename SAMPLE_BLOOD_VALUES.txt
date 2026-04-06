@@ -1,0 +1,54 @@
+SAMPLE BLOOD TEST REPORT — For Testing CKD Predictor
+================================================
+
+Patient Name: John Doe
+Date: 04/04/2026
+Lab: Clinical Diagnostics Center
+
+CLINICAL LAB VALUES:
+====================
+
+Age: 45 years
+Blood Pressure (BP): 140 mm/Hg
+Specific Gravity (SG): 1.020
+Albumin (AL): 4.5 g/dL
+Sugar (SU): 0 mg/dL
+Red Blood Cells (RBC): normal
+Pus Cell (PC): abnormal
+Pus Cell Clumps (PCC): notpresent
+Bacteria (BA): notpresent
+Blood Glucose Random (BGR): 125 mgs/dl
+Blood Urea (BU): 45 mgs/dl
+Serum Creatinine (SC): 1.3 mgs/dl
+Sodium (SOD): 138 mEq/L
+Potassium (POT): 4.2 mEq/L
+Hemoglobin (HEMO): 13.5 gms
+Packed Cell Volume (PCV): 41%
+White Blood Cell Count (WC): 7500 cells/cumm
+Red Blood Cell Count (RC): 4.5 millions/cmm
+Hypertension (HTN): yes
+Diabetes Mellitus (DM): no
+Coronary Artery Disease (CAD): no
+Appetite (APPET): good
+Pedal Edema (PE): no
+Anemia (ANE): no
+
+INTERPRETATION:
+===============
+Expected Output: CKD POSITIVE (Positive for Chronic Kidney Disease)
+Confidence: ~85-90%
+
+Reason: 
+- Elevated blood pressure (140 mm/Hg)
+- High creatinine levels (1.3)
+- High urea levels (45)
+- Presence of albumin in urine
+- Abnormal pus cells in urine
+
+---
+
+USE THIS TO TEST:
+1. Open web app: http://localhost:5000
+2. Go to "Predict" tab
+3. Enter these values manually
+4. Get prediction result

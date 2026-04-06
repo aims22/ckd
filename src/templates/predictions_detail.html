@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Predictions — CKD Predictor</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .container {
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 40px;
+        }
+        .back-btn {
+            display: inline-block;
+            margin-bottom: 20px;
+            padding: 10px 15px;
+            background: #667eea;
+            color: white;
+            text-decoration: none;
+            border-radius: 5px;
+            transition: all 0.3s;
+        }
+        .back-btn:hover {
+            background: #5568d3;
+        }
+        h1 {
+            color: #333;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+        .summary-text {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            color: #333;
+            line-height: 1.8;
+            margin-bottom: 40px;
+            white-space: pre-wrap;
+        }
+        .comparison-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 25px;
+            margin-bottom: 40px;
+        }
+        .model-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.2);
+        }
+        .model-card h2 {
+            font-size: 20px;
+            margin-bottom: 20px;
+            border-bottom: 2px solid rgba(255, 255, 255, 0.3);
+            padding-bottom: 10px;
+        }
+        .metric {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 12px;
+            padding: 8px 0;
+        }
+        .metric-label {
+            font-weight: 600;
+            opacity: 0.95;
+        }
+        .metric-value {
+            font-weight: bold;
+            font-size: 16px;
+        }
+        .risk-assessment {
+            background: #f8f9fa;
+            padding: 25px;
+            border-radius: 8px;
+            margin-bottom: 40px;
+        }
+        .risk-assessment h2 {
+            color: #667eea;
+            margin-bottom: 20px;
+            font-size: 20px;
+        }
+        .risk-levels {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+        }
+        .risk-card {
+            border-left: 4px solid;
+            padding: 20px;
+            border-radius: 5px;
+            background: white;
+        }
+        .risk-card.high {
+            border-left-color: #e74c3c;
+            background: #fadbd8;
+        }
+        .risk-card.medium {
+            border-left-color: #f39c12;
+            background: #fdebd0;
+        }
+        .risk-card.low {
+            border-left-color: #2ecc71;
+            background: #d5f4e6;
+        }
+        .risk-card h3 {
+            margin-bottom: 10px;
+            font-size: 18px;
+        }
+        .risk-card.high h3 {
+            color: #c0392b;
+        }
+        .risk-card.medium h3 {
+            color: #d68910;
+        }
+        .risk-card.low h3 {
+            color: #27ae60;
+        }
+        .risk-card p {
+            font-size: 14px;
+            line-height: 1.6;
+        }
+        .prediction-workflow {
+            background: #f8f9fa;
+            padding: 30px;
+            border-radius: 8px;
+            margin-bottom: 40px;
+        }
+        .prediction-workflow h2 {
+            color: #667eea;
+            margin-bottom: 20px;
+            font-size: 20px;
+        }
+        .workflow-steps {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+        }
+        .workflow-step {
+            background: white;
+            padding: 20px;
+            border-radius: 5px;
+            border-left: 4px solid #667eea;
+            text-align: center;
+        }
+        .step-number {
+            display: inline-block;
+            background: #667eea;
+            color: white;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            line-height: 40px;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+        .workflow-step p {
+            color: #333;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+        .charts-section {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 30px;
+            margin-top: 40px;
+        }
+        .chart-container {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .chart-title {
+            text-align: center;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 15px;
+        }
+        .info-box {
+            background: #e8f4f8;
+            border-left: 4px solid #0288d1;
+            padding: 20px;
+            border-radius: 5px;
+            margin-top: 40px;
+        }
+        .info-box strong {
+            display: block;
+            margin-bottom: 10px;
+            color: #01579b;
+        }
+        .info-box p {
+            color: #01579b;
+            line-height: 1.6;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <a href="/" class="back-btn">← Back to Home</a>
+        <h1>🔮 CKD Prediction System</h1>
+        
+        <div class="summary-text">{{ prediction_info.comparison_text }}</div>
+        
+        <div class="comparison-grid">
+            <div class="model-card">
+                <h2>📊 Full Model</h2>
+                <div class="metric">
+                    <span class="metric-label">Features Used:</span>
+                    <span class="metric-value">{{ prediction_info.full_features_count }}</span>
+                </div>
+                <div class="metric">
+                    <span class="metric-label">Accuracy:</span>
+                    <span class="metric-value">{{ (prediction_info.full_accuracy * 100) | round(2) }}%</span>
+                </div>
+                <div class="metric">
+                    <span class="metric-label">F1 Score:</span>
+                    <span class="metric-value">{{ prediction_info.full_f1 | round(4) }}</span>
+                </div>
+                <div class="metric">
+                    <span class="metric-label">Best For:</span>
+                    <span class="metric-value">Maximum Accuracy</span>
+                </div>
+            </div>
+            
+            <div class="model-card">
+                <h2>⚡ Reduced Model</h2>
+                <div class="metric">
+                    <span class="metric-label">Features Used:</span>
+                    <span class="metric-value">{{ prediction_info.reduced_features_count }}</span>
+                </div>
+                <div class="metric">
+                    <span class="metric-label">Accuracy:</span>
+                    <span class="metric-value">{{ (prediction_info.reduced_accuracy * 100) | round(2) }}%</span>
+                </div>
+                <div class="metric">
+                    <span class="metric-label">F1 Score:</span>
+                    <span class="metric-value">{{ prediction_info.reduced_f1 | round(4) }}</span>
+                </div>
+                <div class="metric">
+                    <span class="metric-label">Best For:</span>
+                    <span class="metric-value">Fast Inference</span>
+                </div>
+            </div>
+        </div>
+        
+        <div class="risk-assessment">
+            <h2>⚠️ Risk Level Interpretation</h2>
+            <div class="risk-levels">
+                <div class="risk-card high">
+                    <h3>🔴 High Risk</h3>
+                    <p>{{ prediction_info.risk_factors.high }}</p>
+                </div>
+                <div class="risk-card medium">
+                    <h3>🟡 Medium Risk</h3>
+                    <p>{{ prediction_info.risk_factors.medium }}</p>
+                </div>
+                <div class="risk-card low">
+                    <h3>🟢 Low Risk</h3>
+                    <p>{{ prediction_info.risk_factors.low }}</p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="prediction-workflow">
+            <h2>🔄 Prediction Workflow</h2>
+            <div class="workflow-steps">
+                <div class="workflow-step">
+                    <div class="step-number">1</div>
+                    <p><strong>Input</strong><br>Blood Parameters</p>
+                </div>
+                <div class="workflow-step">
+                    <div class="step-number">2</div>
+                    <p><strong>Feature</strong><br>Extraction</p>
+                </div>
+                <div class="workflow-step">
+                    <div class="step-number">3</div>
+                    <p><strong>Model</strong><br>Inference</p>
+                </div>
+                <div class="workflow-step">
+                    <div class="step-number">4</div>
+                    <p><strong>Risk</strong><br>Assessment</p>
+                </div>
+                <div class="workflow-step">
+                    <div class="step-number">5</div>
+                    <p><strong>Report</strong><br>Generation</p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="charts-section">
+            <div class="chart-container">
+                <div class="chart-title">Model Accuracy Comparison</div>
+                <canvas id="accuracyChart"></canvas>
+            </div>
+            <div class="chart-container">
+                <div class="chart-title">F1 Score Comparison</div>
+                <canvas id="f1Chart"></canvas>
+            </div>
+            <div class="chart-container">
+                <div class="chart-title">Feature Count vs Accuracy</div>
+                <canvas id="featureChart"></canvas>
+            </div>
+            <div class="chart-container">
+                <div class="chart-title">Model Performance Overview</div>
+                <canvas id="overviewChart"></canvas>
+            </div>
+        </div>
+        
+        <div class="info-box">
+            <strong>💡 Key Points for Clinicians:</strong>
+            <p>
+                • Both models are trained on validated UCI CKD dataset with 400+ patient samples<br>
+                • Full model provides maximum accuracy for critical diagnoses<br>
+                • Reduced model enables rapid screening in resource-limited settings<br>
+                • Predictions should always be validated with clinical judgment<br>
+                • System is designed as an assistive tool, not a replacement for medical diagnosis
+            </p>
+        </div>
+    </div>
+    
+    <script>
+        // Chart 1: Accuracy Comparison
+        const ctx1 = document.getElementById('accuracyChart').getContext('2d');
+        new Chart(ctx1, {
+            type: 'bar',
+            data: {
+                labels: ['Full Model', 'Reduced Model'],
+                datasets: [{
+                    label: 'Accuracy',
+                    data: [
+                        {{ prediction_info.full_accuracy * 100 }},
+                        {{ prediction_info.reduced_accuracy * 100 }}
+                    ],
+                    backgroundColor: ['#667eea', '#764ba2'],
+                    borderRadius: 5
+                }]
+            },
+            options: {
+                responsive: true,
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        max: 100,
+                        ticks: {
+                            callback: function(value) {
+                                return value + '%';
+                            }
+                        }
+                    }
+                }
+            }
+        });
+        
+        // Chart 2: F1 Score
+        const ctx2 = document.getElementById('f1Chart').getContext('2d');
+        new Chart(ctx2, {
+            type: 'line',
+            data: {
+                labels: ['Full Model', 'Reduced Model'],
+                datasets: [{
+                    label: 'F1 Score',
+                    data: [
+                        {{ prediction_info.full_f1 }},
+                        {{ prediction_info.reduced_f1 }}
+                    ],
+                    borderColor: '#667eea',
+                    backgroundColor: 'rgba(102, 126, 234, 0.1)',
+                    tension: 0.4,
+                    fill: true,
+                    pointRadius: 8,
+                    pointBackgroundColor: '#667eea'
+                }]
+            },
+            options: {
+                responsive: true,
+                scales: {
+                    y: {
+                        min: 0.7,
+                        max: 1.0
+                    }
+                }
+            }
+        });
+        
+        // Chart 3: Feature Count Impact
+        const ctx3 = document.getElementById('featureChart').getContext('2d');
+        new Chart(ctx3, {
+            type: 'scatter',
+            data: {
+                datasets: [{
+                    label: 'Full Model',
+                    data: [{x: {{ prediction_info.full_features_count }}, y: {{ prediction_info.full_accuracy * 100 }}}],
+                    backgroundColor: '#667eea',
+                    radius: 12
+                }, {
+                    label: 'Reduced Model',
+                    data: [{x: {{ prediction_info.reduced_features_count }}, y: {{ prediction_info.reduced_accuracy * 100 }}}],
+                    backgroundColor: '#764ba2',
+                    radius: 12
+                }]
+            },
+            options: {
+                responsive: true,
+                scales: {
+                    x: {
+                        title: {
+                            display: true,
+                            text: 'Feature Count'
+                        }
+                    },
+                    y: {
+                        title: {
+                            display: true,
+                            text: 'Accuracy (%)'
+                        },
+                        min: 80,
+                        max: 100
+                    }
+                }
+            }
+        });
+        
+        // Chart 4: Overview
+        const ctx4 = document.getElementById('overviewChart').getContext('2d');
+        new Chart(ctx4, {
+            type: 'doughnut',
+            data: {
+                labels: ['Full Model', 'Reduced Model'],
+                datasets: [{
+                    data: [
+                        {{ prediction_info.full_accuracy * 100 }},
+                        {{ prediction_info.reduced_accuracy * 100 }}
+                    ],
+                    backgroundColor: ['#667eea', '#764ba2']
+                }]
+            },
+            options: {
+                responsive: true
+            }
+        });
+    </script>
+</body>
+</html>

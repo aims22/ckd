@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CKD Predictor — Predict</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f5f5f5;
+            padding: 20px;
+        }
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        header {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        header a {
+            color: #667eea;
+            text-decoration: none;
+            margin-right: 20px;
+        }
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #e0e0e0;
+            background: white;
+            padding: 10px 20px;
+            border-radius: 8px 8px 0 0;
+        }
+        .tab-btn {
+            background: white;
+            border: none;
+            padding: 12px 24px;
+            cursor: pointer;
+            font-size: 16px;
+            color: #666;
+            border-bottom: 3px solid transparent;
+            transition: all 0.3s;
+        }
+        .tab-btn:hover {
+            color: #667eea;
+        }
+        .tab-btn.active {
+            color: #667eea;
+            border-bottom-color: #667eea;
+        }
+        .tab-content {
+            display: none;
+        }
+        .tab-content.active {
+            display: block;
+        }
+        .content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+        .card {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        h2 {
+            color: #333;
+            margin-bottom: 15px;
+            border-bottom: 2px solid #667eea;
+            padding-bottom: 10px;
+            font-size: 18px;
+        }
+        h3 {
+            color: #555;
+            margin-top: 20px;
+            margin-bottom: 10px;
+            font-size: 16px;
+        }
+        .upload-area {
+            border: 2px dashed #667eea;
+            border-radius: 8px;
+            padding: 30px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            background: #f8f9fa;
+        }
+        .upload-area:hover {
+            background: #e8eaf6;
+            border-color: #764ba2;
+        }
+        .upload-area.dragover {
+            background: #c5cae9;
+        }
+        input[type="file"] {
+            display: none;
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        .form-group label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 5px;
+            color: #333;
+            font-size: 13px;
+        }
+        .form-group input {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 14px;
+        }
+        .form-group input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 2px rgba(102, 126, 234, 0.1);
+        }
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+        .btn {
+            padding: 12px 24px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            margin-top: 10px;
+            transition: all 0.3s;
+        }
+        .btn:hover {
+            background: #5568d3;
+        }
+        .results {
+            margin-top: 20px;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 5px;
+        }
+        .result-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+        .result-item {
+            padding: 12px;
+            background: white;
+            border-radius: 4px;
+            border-left: 3px solid #667eea;
+        }
+        .result-label {
+            font-weight: 600;
+            color: #999;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        .result-value {
+            font-size: 18px;
+            color: #333;
+            margin-top: 5px;
+            font-weight: 600;
+        }
+        .risk-high {
+            color: #d32f2f !important;
+        }
+        .risk-medium {
+            color: #ff9800 !important;
+        }
+        .risk-low {
+            color: #388e3c !important;
+        }
+        .status-message {
+            padding: 15px;
+            margin-bottom: 15px;
+            border-radius: 4px;
+            border-left: 4px solid #1976d2;
+        }
+        .status-success {
+            background: #e8f5e9;
+            color: #2e7d32;
+            border-left-color: #2e7d32;
+        }
+        .status-error {
+            background: #ffebee;
+            color: #c62828;
+            border-left-color: #c62828;
+        }
+        .suggestions-box {
+            background: #fff3e0;
+            border-left: 4px solid #f57f17;
+            padding: 15px;
+            margin-bottom: 15px;
+            border-radius: 4px;
+        }
+        .suggestions-box h4 {
+            color: #e65100;
+            margin-bottom: 10px;
+            font-size: 14px;
+        }
+        .suggestions-box ul {
+            margin-left: 20px;
+            color: #666;
+        }
+        .suggestions-box li {
+            margin-bottom: 8px;
+            font-size: 13px;
+            line-height: 1.5;
+        }
+        @media (max-width: 768px) {
+            .content {
+                grid-template-columns: 1fr;
+            }
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+            .result-row {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <a href="/">← Home</a>
+            <a href="/results">📊 Results</a>
+            <h1>🔮 CKD Prediction</h1>
+        </header>
+        
+        <!-- MANUAL INPUT ONLY -->
+        
+
+        
+        <div id="manual" class="tab-content active">
+            <div class="card">
+                <h2>✍️ Enter Blood Test Values Manually</h2>
+                <form id="manualForm">
+                    <!-- KEY ATTRIBUTE #1: BLOOD PRESSURE -->
+                    <!-- Reason: HTN is 2nd CKD cause; controls 90% of kidney damage progression -->
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Age (years)</label>
+                            <input type="number" name="age" min="0" max="120" step="1" placeholder="45">
+                        </div>
+                        <div class="form-group">
+                            <label>Blood Pressure - Systolic (mm/Hg)</label>
+                            <input type="number" name="bp_systolic" min="0" max="250" step="1" placeholder="140">
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Specific Gravity (SG)</label>
+                            <input type="number" name="sg" min="1" max="2" step="0.001" placeholder="1.020">
+                        </div>
+                        <div class="form-group">
+                            <label>Albumin (AL) - g/dL</label>
+                            <input type="number" name="al" min="0" max="10" step="0.1" placeholder="4.5">
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Sugar (SU) - mg/dL</label>
+                            <input type="number" name="su" min="0" max="500" step="1" placeholder="0">
+                        </div>
+                        <div class="form-group">
+                            <label>Red Blood Cells (RBC) - 0=normal, 1=abnormal</label>
+                            <input type="number" name="rbc" min="0" max="1" step="1">
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Pus Cell (PC) - 0=normal, 1=abnormal</label>
+                            <input type="number" name="pc" min="0" max="1" step="1">
+                        </div>
+                        <div class="form-group">
+                            <label>Pus Cell Clumps (PCC) - 0=notpresent, 1=present</label>
+                            <input type="number" name="pcc" min="0" max="1" step="1">
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Bacteria (BA) - 0=notpresent, 1=present</label>
+                            <input type="number" name="ba" min="0" max="1" step="1">
+                        </div>
+                        <div class="form-group">
+                            <label>Blood Glucose Random (BGR) - mgs/dl</label>
+                            <input type="number" name="bgr" min="0" max="500" step="1" placeholder="125">
+                        </div>
+                    </div>
+                                        <!-- KEY ATTRIBUTE #2: BLOOD GLUCOSE (BGR) -->
+                    <!-- Reason: Diabetes affects 35% of CKD cases; creates vicious cycle with kidney dysfunction -->                    <!-- KEY ATTRIBUTES #3 & #4: KIDNEY FUNCTION (Creatinine + Urea) -->
+                    <!-- Creatinine: Direct filtration marker (Normal: 0.7-1.3) | Urea: Waste clearance (Normal: 15-45) -->
+                    <!-- Non-redundant: Each measures different metabolic waste products -->
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Blood Urea (BU) - mgs/dl</label>
+                            <input type="number" name="bu" min="0" max="500" step="1" placeholder="45">
+                        </div>
+                        <div class="form-group">
+                            <label>Serum Creatinine (SC) - mgs/dl</label>
+                            <input type="number" name="sc" min="0" max="10" step="0.1" placeholder="1.3">
+                        </div>
+                    </div>
+                    
+                    <!-- KEY ATTRIBUTE #5: POTASSIUM (POT) - CRITICAL ELECTROLYTE -->
+                    <!-- Reason: CKD kidneys cannot filter potassium → LIFE-THREATENING if >5.5 (hyperkalemia → arrhythmias) -->
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Sodium (SOD) - mEq/L</label>
+                            <input type="number" name="sod" min="100" max="160" step="1" placeholder="138">
+                        </div>
+                        <div class="form-group">
+                            <label>Potassium (POT) - mEq/L</label>
+                            <input type="number" name="pot" min="2" max="8" step="0.1" placeholder="4.2">
+                        </div>
+                    </div>
+                    
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label>Hemoglobin (HEMO) - gms</label>
+                            <input type="number" name="hemo" min="0" max="20" step="0.1" placeholder="13.5">
+                        </div>
+                        <div class="form-group">
+                            <label>Packed Cell Volume (PCV) - %</label>
+                            <input type="number" name="pcv" min="0" max="60" step="1" placeholder="41">
+                        </div>
+                    </div>
+                    
+                    <button type="button" class="btn" onclick="predictManual()" style="width: 100%;">🔮 Get Prediction</button>
+                </form>
+            </div>
+            
+            <div style="margin-top: 20px;">
+                <div class="card">
+                    <h2>🔮 Prediction Results</h2>
+                    <div id="manualPredictionResults">
+                        <p style="color: #999;">Fill in the form and click "Get Prediction" to see results...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        
+        function predictManual() {
+            const formData = new FormData(document.getElementById('manualForm'));
+            const data = {};
+            formData.forEach((v, k) => data[k] = parseFloat(v) || 0);
+            document.getElementById('manualPredictionResults').innerHTML = '<div class="status-message">⏳ Analyzing values...</div>';
+            fetch('/api/predict', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify(data)
+            })
+                .then(r => r.json())
+                .then(data => displayResults(data, 'manual'))
+                .catch(e => {
+                    document.getElementById('manualPredictionResults').innerHTML = `<div class="status-message status-error">❌ Error: ${e.message}</div>`;
+                });
+        }
+        
+        function displayResults(data, source) {
+            if (data.error) {
+                const div = 'manualPredictionResults';
+                let errorHtml = `
+                    <div class="status-message status-error">
+                        <h3>❌ ${data.error}</h3>
+                        <p style="margin-top: 10px; color: #c62828; font-size: 14px;">${data.message || ''}</p>`;
+                
+                errorHtml += `</div>`;
+                document.getElementById(div).innerHTML = errorHtml;
+                return;
+            }
+            
+            const full = data.full_features;
+            const reduced = data.reduced_features;
+            
+            let html = `
+                <div class="status-message status-success">✅ Prediction Complete</div>
+                
+                <h3>Full Features (12 Attributes)</h3>
+                <div class="result-row">
+                    <div class="result-item">
+                        <div class="result-label">Prediction</div>
+                        <div class="result-value ${full.prediction === 1 ? 'risk-high' : 'risk-low'}">
+                            ${full.prediction === 1 ? '⚠️ CKD POSITIVE' : '✅ CKD NEGATIVE'}
+                        </div>
+                    </div>
+                    <div class="result-item">
+                        <div class="result-label">Risk Level</div>
+                        <div class="result-value ${full.risk === 'High' ? 'risk-high' : (full.risk === 'Medium' ? 'risk-medium' : 'risk-low')}">${full.risk}</div>
+                    </div>
+                </div>
+                <div class="result-row">
+                    <div class="result-item">
+                        <div class="result-label">Confidence</div>
+                        <div class="result-value">${(full.confidence * 100).toFixed(1)}%</div>
+                    </div>
+                    <div class="result-item">
+                        <div class="result-label">Model Accuracy</div>
+                        <div class="result-value">${(data.accuracy_full * 100).toFixed(2)}%</div>
+                    </div>
+                </div>
+                
+                <h3>Reduced Features (5 Key Attributes)</h3>
+                <div class="result-row">
+                    <div class="result-item">
+                        <div class="result-label">Prediction</div>
+                        <div class="result-value ${reduced.prediction === 1 ? 'risk-high' : 'risk-low'}">
+                            ${reduced.prediction === 1 ? '⚠️ CKD POSITIVE' : '✅ CKD NEGATIVE'}
+                        </div>
+                    </div>
+                    <div class="result-item">
+                        <div class="result-label">Risk Level</div>
+                        <div class="result-value ${reduced.risk === 'High' ? 'risk-high' : (reduced.risk === 'Medium' ? 'risk-medium' : 'risk-low')}">${reduced.risk}</div>
+                    </div>
+                </div>
+                <div class="result-row">
+                    <div class="result-item">
+                        <div class="result-label">Confidence</div>
+                        <div class="result-value">${(reduced.confidence * 100).toFixed(1)}%</div>
+                    </div>
+                    <div class="result-item">
+                        <div class="result-label">Model Accuracy</div>
+                        <div class="result-value">${(data.accuracy_reduced * 100).toFixed(2)}%</div>
+                    </div>
+                </div>
+            `;
+            
+            if (data.suggestions_html) {
+                html += `<div style="margin-top: 20px;">${data.suggestions_html}</div>`;
+            }
+            
+            const div = source === 'ocr' ? 'predictionResults' : 'manualPredictionResults';
+            document.getElementById(div).innerHTML = html;
+        }
+    </script>
+</body>
+</html>

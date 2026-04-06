@@ -1,0 +1,111 @@
+TEST CASES FOR CKD PREDICTOR
+===========================
+
+CASE 1: POSITIVE FOR CKD (High Risk)
+====================================
+Age: 55
+BP: 160
+SG: 1.025
+AL: 5.0
+SU: 0
+RBC: abnormal
+PC: abnormal
+PCC: present
+BA: present
+BGR: 180
+BU: 65
+SC: 2.1
+SOD: 135
+POT: 5.5
+HEMO: 11.0
+PCV: 33
+WC: 9000
+RC: 3.8
+HTN: yes
+DM: yes
+CAD: yes
+APPET: poor
+PE: yes
+ANE: yes
+
+Expected Result: CKD POSITIVE
+Confidence: ~95%+
+
+---
+
+CASE 2: NEGATIVE FOR CKD (Low Risk - Healthy)
+==============================================
+Age: 30
+BP: 120
+SG: 1.015
+AL: 0
+SU: 0
+RBC: normal
+PC: normal
+PCC: notpresent
+BA: notpresent
+BGR: 95
+BU: 28
+SC: 0.8
+SOD: 140
+POT: 4.0
+HEMO: 14.5
+PCV: 44
+WC: 6500
+RC: 4.8
+HTN: no
+DM: no
+CAD: no
+APPET: good
+PE: no
+ANE: no
+
+Expected Result: CKD NEGATIVE
+Confidence: ~95%+
+
+---
+
+CASE 3: BORDERLINE (Medium Risk)
+=================================
+Age: 50
+BP: 135
+SG: 1.018
+AL: 2.0
+SU: 0
+RBC: normal
+PC: normal
+PCC: notpresent
+BA: notpresent
+BGR: 130
+BU: 42
+SC: 1.1
+SOD: 138
+POT: 4.3
+HEMO: 13.0
+PCV: 40
+WC: 7200
+RC: 4.6
+HTN: yes
+DM: no
+CAD: no
+APPET: good
+PE: no
+ANE: no
+
+Expected Result: CKD POSITIVE (but lower confidence ~70-75%)
+
+---
+
+HOW TO USE THESE VALUES:
+========================
+1. Open: http://localhost:5000
+2. Click "Predict" tab
+3. Enter values from one test case above
+4. Submit for prediction
+5. Compare with "Expected Result"
+
+The web app will show:
+- CKD Risk: High/Low
+- Confidence Score
+- Full Features Prediction
+- Reduced Features Prediction (5 attributes)
