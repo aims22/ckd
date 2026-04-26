@@ -7,7 +7,6 @@ import matplotlib.pyplot as plt
 from matplotlib.backends.backend_tkagg import FigureCanvasTkAgg
 import numpy as np
 
-from ocr import extract_blood_values
 from predictor import CKDPredictor
 
 
@@ -24,9 +23,6 @@ class CKDPredictorApp(tk.Tk):
         except Exception as e:
             messagebox.showwarning("Warning", f"Models not loaded: {e}\n\nRun training first: python train.py")
         
-        self.current_image = None
-        self.current_blood_values = {}
-        
         # Create notebook (tabs)
         self.notebook = ttk.Notebook(self)
         self.notebook.pack(fill=tk.BOTH, expand=True, padx=5, pady=5)
@@ -41,9 +37,9 @@ class CKDPredictorApp(tk.Tk):
         self.notebook.add(self.reduced_analysis_frame, text="Reduced Features (1-12)")
         self.setup_reduced_analysis_tab()
         
-        # Tab 3: OCR & Prediction
+        # Tab 3: Prediction
         self.prediction_frame = ttk.Frame(self.notebook)
-        self.notebook.add(self.prediction_frame, text="OCR & Predict")
+        self.notebook.add(self.prediction_frame, text="Predict")
         self.setup_prediction_tab()
     
     def setup_results_tab(self):
@@ -199,87 +195,75 @@ class CKDPredictorApp(tk.Tk):
             messagebox.showerror("Error", f"Failed to analyze reduced features: {e}")
     
     def setup_prediction_tab(self):
-        """Setup OCR and prediction tab."""
-        # Image upload and display
-        img_frame = ttk.LabelFrame(self.prediction_frame, text="Blood Report Image", padding=5)
-        img_frame.pack(fill=tk.BOTH, expand=True, padx=5, pady=5)
+        """Setup prediction tab with manual input."""
+        # Info message
+        info_frame = ttk.Frame(self.prediction_frame)
+        info_frame.pack(fill=tk.X, padx=5, pady=5)
+        ttk.Label(info_frame, text="NOTE: OCR functionality is reserved for future development. Enter blood values manually below.", 
+                  foreground="orange").pack()
         
-        btn_frame = ttk.Frame(img_frame)
-        btn_frame.pack(pady=5)
+        # Manual input fields
+        input_frame = ttk.LabelFrame(self.prediction_frame, text="Blood Test Values (Manual Input)", padding=5)
+        input_frame.pack(fill=tk.BOTH, expand=True, padx=5, pady=5)
         
-        ttk.Button(btn_frame, text="Load Image", command=self.load_image).pack(side=tk.LEFT, padx=2)
-        ttk.Button(btn_frame, text="Extract OCR", command=self.extract_ocr).pack(side=tk.LEFT, padx=2)
-        ttk.Button(btn_frame, text="Predict", command=self.make_prediction).pack(side=tk.LEFT, padx=2)
+        self.blood_values_entries = {}
+        fields = [
+            ("age", "Age (years)"), ("bp", "Blood Pressure (mm/Hg)"), 
+            ("sg", "Specific Gravity"), ("al", "Albumin (g/dL)"),
+            ("su", "Sugar (mg/dL)"), ("rbc", "Red Blood Cells"),
+            ("pc", "Pus Cells"), ("pcc", "Pus Cell Clumps"),
+            ("ba", "Bacteria"), ("bgr", "Blood Glucose Random"),
+            ("bu", "Blood Urea"), ("sc", "Serum Creatinine")
+        ]
         
-        self.img_label = ttk.Label(img_frame, text="No image loaded")
-        self.img_label.pack(pady=10)
+        for field_name, label_text in fields:
+            frame = ttk.Frame(input_frame)
+            frame.pack(fill=tk.X, padx=5, pady=3)
+            ttk.Label(frame, text=label_text, width=20).pack(side=tk.LEFT)
+            entry = ttk.Entry(frame, width=15)
+            entry.pack(side=tk.LEFT, padx=5)
+            self.blood_values_entries[field_name] = entry
         
-        # Extracted values display
-        values_frame = ttk.LabelFrame(self.prediction_frame, text="Extracted Blood Values", padding=5)
-        values_frame.pack(fill=tk.BOTH, padx=5, pady=5)
-        
-        self.values_text = tk.Text(values_frame, height=6, width=80)
-        self.values_text.pack(fill=tk.BOTH, expand=True)
+        # Prediction button
+        btn_frame = ttk.Frame(self.prediction_frame)
+        btn_frame.pack(fill=tk.X, padx=5, pady=10)
+        ttk.Button(btn_frame, text="Make Prediction", command=self.make_prediction).pack(side=tk.LEFT, padx=2)
         
         # Prediction results
         results_frame = ttk.LabelFrame(self.prediction_frame, text="Prediction Results", padding=5)
         results_frame.pack(fill=tk.BOTH, expand=True, padx=5, pady=5)
         
-        self.results_text = tk.Text(results_frame, height=8, width=80)
+        self.results_text = tk.Text(results_frame, height=12, width=80)
         self.results_text.pack(fill=tk.BOTH, expand=True)
     
-    def load_image(self):
-        """Load an image file."""
-        path = filedialog.askopenfilename(
-            title="Select blood report image",
-            filetypes=[("Images", "*.jpg *.png *.jpeg"), ("All files", "*.*")]
-        )
-        if path:
-            self.current_image = path
-            try:
-                img = Image.open(path)
-                img.thumbnail((300, 300))
-                photo = ImageTk.PhotoImage(img)
-                self.img_label.config(image=photo, text="")
-                self.img_label.image = photo
-            except Exception as e:
-                messagebox.showerror("Error", f"Could not load image: {e}")
-    
-    def extract_ocr(self):
-        """Extract blood values from image using OCR."""
-        if not self.current_image:
-            messagebox.showwarning("Warning", "Please load an image first")
-            return
-        
-        try:
-            self.current_blood_values = extract_blood_values(self.current_image)
-            self.values_text.delete(1.0, tk.END)
-            if self.current_blood_values:
-                for key, value in self.current_blood_values.items():
-                    self.values_text.insert(tk.END, f"{key}: {value:.2f}\n")
-                messagebox.showinfo("Success", f"Extracted {len(self.current_blood_values)} values")
-            else:
-                messagebox.showwarning("Warning", "No blood values found in image")
-        except Exception as e:
-            messagebox.showerror("Error", f"OCR failed: {e}")
-    
     def make_prediction(self):
-        """Make CKD prediction based on extracted values."""
+        """Make CKD prediction based on manually entered blood values."""
         if not self.predictor:
             messagebox.showerror("Error", "Models not loaded. Run training first.")
             return
         
-        if not self.current_blood_values:
-            messagebox.showwarning("Warning", "No blood values extracted. Use 'Extract OCR' first.")
-            return
-        
         try:
+            # Collect manually entered values
+            blood_values = {}
+            for field_name, entry in self.blood_values_entries.items():
+                value = entry.get().strip()
+                if value:
+                    try:
+                        blood_values[field_name] = float(value)
+                    except ValueError:
+                        messagebox.showerror("Error", f"Invalid value for {field_name}: must be a number")
+                        return
+            
+            if not blood_values:
+                messagebox.showwarning("Warning", "Please enter at least one blood value")
+                return
+            
             # Get full feature names
             full_features = self.predictor.get_full_features()
             
             # Create feature vector
             X = np.zeros((1, len(full_features)))
-            for key, value in self.current_blood_values.items():
+            for key, value in blood_values.items():
                 if key in full_features:
                     idx = full_features.index(key)
                     X[0, idx] = value

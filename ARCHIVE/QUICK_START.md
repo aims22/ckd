@@ -23,13 +23,12 @@ Wait for training to complete (~1-2 minutes).
 
 ## ⚡ Use Application
 
-### Desktop App (GUI with OCR)
+### Desktop App (GUI)
 ```powershell
 cd src
 python gui.py
 ```
-- Load blood report image
-- Extract values with OCR
+- Enter blood test values
 - Get predictions instantly
 
 ### Web App (Browser-based)
@@ -61,7 +60,7 @@ pt2/
 
 ## ✂️ Feature Reduction
 
-**Before:** 24 features → 98% accuracy
+**Before:** 12 features → 98% accuracy
 **After:** 5 features → 96% accuracy
 
 **Top 5 Features:**
@@ -69,21 +68,7 @@ pt2/
 - Feature importance based on statistical tests
 - See in `results.json` under `reduced_features`
 
-## 🖼️ OCR Blood Report Processing
-
-**Supported values:**
-- Age, Blood Pressure (BP)
-- Glucose, Creatinine, Hemoglobin
-- Albumin, Potassium, Sodium
-- Chloride, BUN, Urea
-- And more...
-
-**Best results with:**
-✓ Clear printed reports
-✓ High contrast images
-✓ Standard lab formats
-
-## 🔮 Prediction Output
+##  Prediction Output
 
 ```
 Prediction: CKD Positive / CKD Negative
@@ -101,19 +86,12 @@ Compares:
 |------|---------|
 | `train.py` | Train models & feature selection |
 | `utils.py` | Data loading & preprocessing |
-| `ocr.py` | Extract text from images |
 | `predictor.py` | Load models & make predictions |
 | `gui.py` | Desktop Tkinter application |
 | `web_app.py` | Flask web server |
 | `results.json` | Saved results & metrics |
 
 ## 🐛 Common Issues & Fixes
-
-### Tesseract not found
-```python
-import pytesseract
-pytesseract.pytesseract.pytesseract_cmd = r'C:\Program Files\Tesseract-OCR\tesseract.exe'
-```
 
 ### Models not found
 Run training first: `python train.py`

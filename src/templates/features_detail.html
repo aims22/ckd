@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Feature Selection — CKD Predictor</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <style>
         * {
@@ -12,15 +13,18 @@
             box-sizing: border-box;
         }
         body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, #0f172a 0%, #111827 100%);
             min-height: 100vh;
             padding: 20px;
+            color: #f8fafc;
         }
         .container {
-            background: white;
-            border-radius: 10px;
-            box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+            background: rgba(15, 23, 42, 0.7);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(148, 163, 184, 0.2);
+            border-radius: 12px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.1);
             max-width: 1200px;
             margin: 0 auto;
             padding: 40px;
@@ -28,20 +32,28 @@
         .back-btn {
             display: inline-block;
             margin-bottom: 20px;
-            padding: 10px 15px;
-            background: #667eea;
-            color: white;
+            padding: 10px 16px;
+            background: rgba(14, 165, 233, 0.15);
+            color: #0ea5e9;
             text-decoration: none;
-            border-radius: 5px;
-            transition: all 0.3s;
+            border-radius: 8px;
+            border: 1px solid rgba(14, 165, 233, 0.3);
+            transition: all 0.3s ease;
+            font-size: 14px;
+            font-weight: 500;
         }
         .back-btn:hover {
-            background: #5568d3;
+            background: rgba(14, 165, 233, 0.25);
+            border-color: rgba(14, 165, 233, 0.5);
+            transform: translateX(-2px);
         }
         h1 {
-            color: #333;
+            color: #f8fafc;
             margin-bottom: 30px;
             text-align: center;
+            font-size: 32px;
+            font-weight: 700;
+            letter-spacing: -0.5px;
         }
         .summary-grid {
             display: grid;
@@ -50,20 +62,33 @@
             margin-bottom: 40px;
         }
         .summary-card {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            color: white;
+            background: rgba(30, 41, 59, 0.8);
+            border: 1px solid rgba(14, 165, 233, 0.3);
+            color: #cbd5e1;
             padding: 25px;
-            border-radius: 8px;
+            border-radius: 12px;
             text-align: center;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 8px 24px rgba(14, 165, 233, 0.1);
+            transition: all 0.3s ease;
+        }
+        .summary-card:hover {
+            background: rgba(30, 41, 59, 0.95);
+            border-color: rgba(14, 165, 233, 0.5);
+            transform: translateY(-2px);
         }
         .summary-card h3 {
-            font-size: 14px;
-            opacity: 0.9;
+            font-size: 13px;
+            opacity: 0.8;
             margin-bottom: 10px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
         }
         .summary-card .value {
             font-size: 32px;
-            font-weight: bold;
+            font-weight: 700;
+            color: #0ea5e9;
+            font-family: 'JetBrains Mono', monospace;
         }
         .feature-comparison {
             display: grid;
@@ -72,42 +97,59 @@
             margin-bottom: 40px;
         }
         .feature-section {
-            background: #f8f9fa;
+            background: rgba(30, 41, 59, 0.7);
             padding: 25px;
-            border-radius: 8px;
+            border-radius: 12px;
+            border: 1px solid rgba(148, 163, 184, 0.1);
         }
         .feature-section h2 {
-            color: #667eea;
+            color: #0ea5e9;
             margin-bottom: 20px;
-            font-size: 18px;
+            font-size: 16px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
         }
         .feature-list {
             list-style: none;
         }
         .feature-item {
-            background: white;
+            background: rgba(15, 23, 42, 0.8);
             padding: 12px 15px;
             margin-bottom: 8px;
-            border-radius: 5px;
-            border-left: 4px solid #667eea;
+            border-radius: 8px;
+            border-left: 4px solid #0ea5e9;
             display: flex;
             align-items: center;
             justify-content: space-between;
+            border: 1px solid rgba(14, 165, 233, 0.1);
+            transition: all 0.3s ease;
+        }
+        .feature-item:hover {
+            background: rgba(30, 41, 59, 0.8);
+            border-color: rgba(14, 165, 233, 0.3);
         }
         .feature-item.selected {
-            border-left-color: #2ecc71;
-            background: #f0fdf4;
+            border-left-color: #10b981;
+            background: rgba(16, 185, 129, 0.1);
+            border-color: rgba(16, 185, 129, 0.2);
         }
         .feature-name {
             flex: 1;
+            color: #cbd5e1;
+            font-size: 14px;
+            font-family: 'JetBrains Mono', monospace;
         }
         .feature-badge {
-            background: #2ecc71;
-            color: white;
-            padding: 3px 10px;
-            border-radius: 12px;
-            font-size: 12px;
-            font-weight: bold;
+            background: rgba(16, 185, 129, 0.2);
+            color: #10b981;
+            padding: 4px 10px;
+            border-radius: 8px;
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+            border: 1px solid rgba(16, 185, 129, 0.3);
         }
         .metrics-grid {
             display: grid;
@@ -116,23 +158,29 @@
             margin-top: 40px;
         }
         .metric-box {
-            background: #f8f9fa;
+            background: rgba(30, 41, 59, 0.7);
             padding: 20px;
-            border-radius: 8px;
+            border-radius: 12px;
             text-align: center;
+            border: 1px solid rgba(148, 163, 184, 0.1);
+            backdrop-filter: blur(5px);
         }
         .metric-box h3 {
-            color: #333;
+            color: #cbd5e1;
             margin-bottom: 10px;
-            font-size: 14px;
+            font-size: 13px;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
         }
         .metric-value {
             font-size: 28px;
-            font-weight: bold;
-            color: #667eea;
+            font-weight: 700;
+            color: #0ea5e9;
+            font-family: 'JetBrains Mono', monospace;
         }
         .metric-label {
-            color: #666;
+            color: #94a3b8;
             font-size: 12px;
             margin-top: 5px;
         }
@@ -143,35 +191,49 @@
             margin-top: 40px;
         }
         .chart-container {
-            background: #f8f9fa;
+            background: rgba(30, 41, 59, 0.7);
             padding: 20px;
-            border-radius: 8px;
-            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            border-radius: 12px;
+            border: 1px solid rgba(148, 163, 184, 0.1);
+            backdrop-filter: blur(10px);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
         }
         .chart-title {
             text-align: center;
-            font-weight: bold;
-            color: #333;
+            font-weight: 600;
+            color: #cbd5e1;
             margin-bottom: 15px;
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
         }
         .info-box {
-            background: #e8f4f8;
-            border-left: 4px solid #0288d1;
+            background: rgba(14, 165, 233, 0.1);
+            border-left: 4px solid #0ea5e9;
             padding: 20px;
-            border-radius: 5px;
+            border-radius: 10px;
             margin-top: 30px;
-            color: #01579b;
+            color: #cbd5e1;
+            border: 1px solid rgba(14, 165, 233, 0.2);
         }
         .info-box strong {
             display: block;
             margin-bottom: 10px;
+            color: #0ea5e9;
+            font-weight: 600;
+        }
+        .info-box ul {
+            margin-left: 20px;
+            color: #cbd5e1;
+            font-size: 14px;
+            line-height: 1.6;
         }
     </style>
 </head>
 <body>
     <div class="container">
         <a href="/" class="back-btn">← Back to Home</a>
-        <h1>📈 Feature Selection & Analysis</h1>
+        <h1>Feature Selection & Analysis</h1>
         
         <div class="summary-grid">
             <div class="summary-card">
@@ -194,12 +256,12 @@
         
         <div class="feature-comparison">
             <div class="feature-section">
-                <h2>✓ Selected Features ({{ feature_info.reduced_count }})</h2>
+                <h2>Selected Features ({{ feature_info.reduced_count }})</h2>
                 <ul class="feature-list">
                     {% for feature in feature_info.reduced_features %}
                     <li class="feature-item selected">
                         <span class="feature-name">{{ feature }}</span>
-                        <span class="feature-badge">KEY</span>
+                        <span class="feature-badge">Key</span>
                     </li>
                     {% endfor %}
                 </ul>
@@ -245,10 +307,6 @@
         
         <div class="charts-section">
             <div class="chart-container">
-                <div class="chart-title">Accuracy: Full vs Reduced</div>
-                <canvas id="accuracyChart"></canvas>
-            </div>
-            <div class="chart-container">
                 <div class="chart-title">Error Rate Comparison</div>
                 <canvas id="errorChart"></canvas>
             </div>
@@ -263,7 +321,7 @@
         </div>
         
         <div class="info-box">
-            <strong>💡 Key Insights:</strong>
+            <strong>Key Insights:</strong>
             <ul style="margin-left: 20px; margin-top: 10px;">
                 <li>Feature reduction achieved {{ (feature_info.feature_reduction_pct) | round(1) }}% reduction in model complexity</li>
                 <li>Accuracy drop is only {{ (feature_info.accuracy_drop_pct) | round(2) }}% - exceptional trade-off</li>
@@ -274,41 +332,9 @@
     </div>
     
     <script>
-        // Chart 1: Accuracy Comparison
-        const ctx1 = document.getElementById('accuracyChart').getContext('2d');
+        // Chart 1: Error Rate
+        const ctx1 = document.getElementById('errorChart').getContext('2d');
         new Chart(ctx1, {
-            type: 'bar',
-            data: {
-                labels: ['Full Features', 'Reduced Features'],
-                datasets: [{
-                    label: 'Accuracy',
-                    data: [
-                        {{ feature_info.accuracy_full * 100 }},
-                        {{ feature_info.accuracy_reduced * 100 }}
-                    ],
-                    backgroundColor: ['#667eea', '#764ba2'],
-                    borderRadius: 5
-                }]
-            },
-            options: {
-                responsive: true,
-                scales: {
-                    y: {
-                        beginAtZero: true,
-                        max: 100,
-                        ticks: {
-                            callback: function(value) {
-                                return value + '%';
-                            }
-                        }
-                    }
-                }
-            }
-        });
-        
-        // Chart 2: Error Rate
-        const ctx2 = document.getElementById('errorChart').getContext('2d');
-        new Chart(ctx2, {
             type: 'pie',
             data: {
                 labels: ['Correct', 'Error'],
@@ -328,9 +354,9 @@
             }
         });
         
-        // Chart 3: Feature Count vs Accuracy
-        const ctx3 = document.getElementById('featureChart').getContext('2d');
-        new Chart(ctx3, {
+        // Chart 2: Feature Count vs Accuracy
+        const ctx2 = document.getElementById('featureChart').getContext('2d');
+        new Chart(ctx2, {
             type: 'line',
             data: {
                 labels: ['3 Features', '5 Features', '7 Features', '10 Features', 'All Features'],
@@ -359,9 +385,9 @@
             }
         });
         
-        // Chart 4: Trade-off
-        const ctx4 = document.getElementById('tradeoffChart').getContext('2d');
-        new Chart(ctx4, {
+        // Chart 3: Trade-off
+        const ctx3 = document.getElementById('tradeoffChart').getContext('2d');
+        new Chart(ctx3, {
             type: 'scatter',
             data: {
                 datasets: [{

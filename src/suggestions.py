@@ -42,7 +42,7 @@ def generate_health_suggestions(blood_values, prediction_result):
     """Generate personalized health suggestions based on 5 key blood test values and CKD risk.
     
     Args:
-        blood_values: Dict containing extracted blood test values (from OCR or manual input)
+        blood_values: Dict containing blood test values from user input
         prediction_result: Dict with CKD risk predictions from both models
     
     Returns:
@@ -58,7 +58,6 @@ def generate_health_suggestions(blood_values, prediction_result):
     }
     
     # ====== EXTRACT THE 5 KEY BLOOD ATTRIBUTES ======
-    # (with fallback aliases for OCR variations)
     bp = blood_values.get('bp_systolic', 0)  # KEY #1: Blood Pressure
     glucose = blood_values.get('glucose', blood_values.get('bgr', 0))  # KEY #2: Blood Glucose
     creatinine = blood_values.get('creatinine', blood_values.get('sc', 0))  # KEY #3: Serum Creatinine

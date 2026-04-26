@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Feature Combinations Analysis - CKD Predictor</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <style>
         * {
@@ -12,61 +13,77 @@
             box-sizing: border-box;
         }
         body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, #0f172a 0%, #111827 100%);
             min-height: 100vh;
             padding: 40px 20px;
+            color: #f8fafc;
         }
         .container {
             max-width: 1200px;
             margin: 0 auto;
         }
         header {
-            background: white;
+            background: rgba(15, 23, 42, 0.7);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(148, 163, 184, 0.2);
             padding: 30px;
-            border-radius: 10px;
+            border-radius: 12px;
             margin-bottom: 30px;
-            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.1);
         }
         h1 {
-            color: #667eea;
+            color: #0ea5e9;
             margin-bottom: 10px;
+            font-size: 32px;
+            font-weight: 700;
+            letter-spacing: -0.5px;
         }
         .subtitle {
-            color: #666;
-            font-size: 16px;
+            color: #94a3b8;
+            font-size: 14px;
+            line-height: 1.6;
         }
         .back-btn {
             display: inline-block;
             margin-bottom: 20px;
-            padding: 10px 20px;
-            background: #667eea;
-            color: white;
+            padding: 10px 16px;
+            background: rgba(14, 165, 233, 0.15);
+            color: #0ea5e9;
             text-decoration: none;
-            border-radius: 5px;
-            transition: all 0.3s;
+            border-radius: 8px;
+            border: 1px solid rgba(14, 165, 233, 0.3);
+            transition: all 0.3s ease;
+            font-size: 14px;
+            font-weight: 500;
         }
         .back-btn:hover {
-            background: #5568d3;
-            transform: translateX(-3px);
+            background: rgba(14, 165, 233, 0.25);
+            border-color: rgba(14, 165, 233, 0.5);
+            transform: translateX(-2px);
         }
         
         .section {
-            background: white;
+            background: rgba(15, 23, 42, 0.7);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(148, 163, 184, 0.2);
             padding: 30px;
-            border-radius: 10px;
+            border-radius: 12px;
             margin-bottom: 30px;
-            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.1);
         }
         
         .section h2 {
-            color: #667eea;
+            color: #0ea5e9;
             margin-bottom: 20px;
-            border-bottom: 2px solid #667eea;
+            border-bottom: 2px solid rgba(14, 165, 233, 0.2);
             padding-bottom: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
         }
         
-        /* All 12 Attributes Section */
         .attributes-grid {
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
@@ -75,74 +92,82 @@
         }
         
         .attr-card {
-            background: #f8f9fa;
-            border-left: 4px solid #667eea;
+            background: rgba(30, 41, 59, 0.6);
+            border-left: 4px solid #0ea5e9;
             padding: 15px;
-            border-radius: 5px;
-            transition: all 0.3s;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+            border: 1px solid rgba(14, 165, 233, 0.1);
         }
         
         .attr-card:hover {
-            background: #f0f3ff;
+            background: rgba(30, 41, 59, 0.9);
             transform: translateX(5px);
-            box-shadow: 0 3px 10px rgba(102, 126, 234, 0.2);
+            box-shadow: 0 8px 20px rgba(14, 165, 233, 0.15);
+            border-color: rgba(14, 165, 233, 0.3);
         }
         
         .attr-code {
-            font-weight: bold;
-            color: #667eea;
-            font-size: 18px;
+            font-weight: 700;
+            color: #0ea5e9;
+            font-size: 16px;
+            font-family: 'JetBrains Mono', monospace;
         }
         
         .attr-name {
-            color: #333;
+            color: #cbd5e1;
             margin: 8px 0;
             font-weight: 600;
+            font-size: 14px;
         }
         
         .attr-desc {
-            color: #666;
-            font-size: 13px;
+            color: #94a3b8;
+            font-size: 12px;
             line-height: 1.4;
         }
         
-        /* Chart Section */
         .chart-container {
             position: relative;
             height: 400px;
             margin: 30px 0;
-            background: #f8f9fa;
+            background: rgba(30, 41, 59, 0.6);
             padding: 20px;
-            border-radius: 8px;
+            border-radius: 12px;
+            border: 1px solid rgba(148, 163, 184, 0.1);
         }
         
-        /* Why 5 Features Section */
         .why-section {
-            background: #e3f2fd;
-            border-left: 4px solid #2196f3;
+            background: rgba(14, 165, 233, 0.1);
+            border-left: 4px solid #0ea5e9;
             padding: 20px;
-            border-radius: 5px;
+            border-radius: 10px;
             margin: 20px 0;
+            border: 1px solid rgba(14, 165, 233, 0.2);
         }
         
         .why-section h3 {
-            color: #1565c0;
+            color: #0ea5e9;
             margin-bottom: 15px;
+            font-weight: 600;
         }
         
         .reason {
-            background: white;
+            background: rgba(15, 23, 42, 0.8);
             padding: 12px 15px;
             margin: 10px 0;
-            border-radius: 4px;
-            border-left: 3px solid #2196f3;
+            border-radius: 8px;
+            border-left: 3px solid #0ea5e9;
+            font-size: 14px;
+            line-height: 1.6;
+            color: #cbd5e1;
         }
         
         .reason strong {
-            color: #667eea;
+            color: #0ea5e9;
+            font-weight: 600;
         }
         
-        /* Feature Combinations Table */
         .combinations-table {
             width: 100%;
             border-collapse: separate;
@@ -150,62 +175,73 @@
             margin-top: 20px;
             border-radius: 8px;
             overflow: hidden;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
         }
         
         .combinations-table thead {
-            background: #667eea;
-            color: white;
+            background: rgba(14, 165, 233, 0.2);
+            color: #0ea5e9;
         }
         
         .combinations-table th {
             padding: 15px;
             text-align: left;
             font-weight: 600;
+            font-size: 13px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            border-bottom: 2px solid rgba(14, 165, 233, 0.3);
         }
         
         .combinations-table td {
             padding: 12px 15px;
-            border-bottom: 1px solid #e0e0e0;
+            border-bottom: 1px solid rgba(148, 163, 184, 0.1);
+            background: rgba(30, 41, 59, 0.5);
+            color: #cbd5e1;
+            font-size: 14px;
         }
         
         .combinations-table tbody tr:hover {
-            background: #f5f5f5;
+            background: rgba(30, 41, 59, 0.8);
         }
         
         .combinations-table tbody tr.highlight {
-            background: #fff3e0;
+            background: rgba(16, 185, 129, 0.15);
+            border: 1px solid rgba(16, 185, 129, 0.3);
             font-weight: 600;
         }
         
         .combinations-table tbody tr.highlight td {
-            color: #e65100;
+            color: #10b981;
         }
         
         .accuracy-badge {
             display: inline-block;
             padding: 5px 10px;
-            border-radius: 20px;
+            border-radius: 6px;
             font-weight: 600;
-            font-size: 13px;
+            font-size: 12px;
+            font-family: 'JetBrains Mono', monospace;
         }
         
         .accuracy-high {
-            background: #c8e6c9;
-            color: #2e7d32;
+            background: rgba(16, 185, 129, 0.2);
+            color: #10b981;
+            border: 1px solid rgba(16, 185, 129, 0.3);
         }
         
         .accuracy-medium {
-            background: #fff9c4;
-            color: #f57f17;
+            background: rgba(245, 158, 11, 0.2);
+            color: #fcd34d;
+            border: 1px solid rgba(245, 158, 11, 0.3);
         }
         
         .accuracy-low {
-            background: #ffccbc;
-            color: #d84315;
+            background: rgba(239, 68, 68, 0.2);
+            color: #fca5a5;
+            border: 1px solid rgba(239, 68, 68, 0.3);
         }
         
-        /* Features Display */
         .features-display {
             display: flex;
             flex-wrap: wrap;
@@ -214,33 +250,37 @@
         }
         
         .feature-tag {
-            background: #e1f5fe;
-            color: #01579b;
-            padding: 5px 10px;
-            border-radius: 15px;
+            background: rgba(14, 165, 233, 0.1);
+            color: #0ea5e9;
+            padding: 6px 10px;
+            border-radius: 8px;
             font-size: 12px;
             font-weight: 600;
+            border: 1px solid rgba(14, 165, 233, 0.2);
+            font-family: 'JetBrains Mono', monospace;
         }
         
         .feature-tag.selected {
-            background: #667eea;
-            color: white;
+            background: rgba(16, 185, 129, 0.2);
+            color: #10b981;
+            border-color: rgba(16, 185, 129, 0.3);
         }
         
-        /* Key Insights */
         .insight-box {
-            background: #f3e5f5;
-            border-left: 4px solid #9c27b0;
+            background: rgba(16, 185, 129, 0.1);
+            border-left: 4px solid #10b981;
             padding: 15px;
             margin: 15px 0;
-            border-radius: 5px;
+            border-radius: 8px;
+            border: 1px solid rgba(16, 185, 129, 0.2);
+            color: #cbd5e1;
         }
         
         .insight-box strong {
-            color: #6a1b9a;
+            color: #10b981;
+            font-weight: 600;
         }
         
-        /* Responsive */
         @media (max-width: 768px) {
             .section {
                 padding: 20px;
@@ -251,7 +291,7 @@
             }
             
             .combinations-table {
-                font-size: 13px;
+                font-size: 12px;
             }
             
             .combinations-table th,
@@ -266,13 +306,13 @@
         <a href="/" class="back-btn">← Back to Home</a>
         
         <header>
-            <h1>🔬 Feature Combinations Analysis</h1>
+            <h1>Feature Combinations Analysis</h1>
             <p class="subtitle">Understand why 5 features were selected and how model accuracy varies with feature count</p>
         </header>
         
         <!-- Section 1: All 12 Attributes -->
         <div class="section">
-            <h2>📋 All 12 Blood Test Attributes</h2>
+            <h2>All 12 Blood Test Attributes</h2>
             <div class="attributes-grid">
                 <div class="attr-card">
                     <div class="attr-code">age</div>
@@ -339,21 +379,21 @@
         
         <!-- Section 2: Accuracy vs Feature Count Chart -->
         <div class="section">
-            <h2>📈 Accuracy Progression by Feature Count</h2>
+            <h2>Accuracy Progression by Feature Count</h2>
             <div class="chart-container">
                 <canvas id="accuracyChart"></canvas>
             </div>
             <div class="insight-box">
-                <strong>💡 Key Insight:</strong> The chart shows a clear pattern: adding more features initially improves accuracy, but reaches diminishing returns. The "elbow" point (optimal features) is at 5 features, where we achieve 87.5% accuracy while maintaining model simplicity and efficiency.
+                <strong>Key Insight:</strong> The chart shows a clear pattern: adding more features initially improves accuracy, but reaches diminishing returns. The "elbow" point (optimal features) is at 5 features, where we achieve 87.5% accuracy while maintaining model simplicity and efficiency.
             </div>
         </div>
         
         <!-- Section 3: Why 5 Features -->
         <div class="section">
-            <h2>✅ Why 5 Features Were Selected</h2>
+            <h2>Why 5 Features Were Selected</h2>
             
             <div class="why-section">
-                <h3>🎯 Selection Criteria</h3>
+                <h3>Selection Criteria</h3>
                 <div class="reason">
                     <strong>1. Accuracy-Efficiency Sweet Spot:</strong> 
                     5 features achieve 87.5% accuracy vs 93.75% for all 12 features. 
@@ -382,7 +422,7 @@
             </div>
             
             <div class="insight-box">
-                <strong>📊 The Selected 5 Features:</strong>
+                <strong>The Selected 5 Features:</strong>
                 <div class="features-display" style="margin-top: 10px;">
                     <span class="feature-tag selected">sg</span>
                     <span class="feature-tag selected">al</span>
@@ -395,10 +435,10 @@
         
         <!-- Section 4: Feature Combinations Comparison Table -->
         <div class="section">
-            <h2>📊 Complete Feature Count Analysis</h2>
-            <p style="color: #666; margin-bottom: 15px;">
+            <h2>Complete Feature Count Analysis</h2>
+            <p style="color: #94a3b8; margin-bottom: 15px;">
                 Shows accuracy metrics for different numbers of features. 
-                <span style="color: #e65100; font-weight: 600;">Highlighted row</span> shows our optimal 5-feature selection.
+                <span style="color: #10b981; font-weight: 600;">Highlighted row</span> shows our optimal 5-feature selection.
             </p>
             
             <table class="combinations-table">
@@ -419,43 +459,43 @@
         
         <!-- Section 5: Model Comparison -->
         <div class="section">
-            <h2>🏆 Full vs Reduced Model Performance</h2>
+            <h2>Full vs Reduced Model Performance</h2>
             <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px;">
-                <div style="background: #f5f5f5; padding: 20px; border-radius: 8px; border-left: 4px solid #667eea;">
-                    <h3 style="color: #667eea; margin-bottom: 15px;">📊 Full Model (12 Features)</h3>
+                <div style="background: rgba(30, 41, 59, 0.6); padding: 20px; border-radius: 8px; border-left: 4px solid #0ea5e9;">
+                    <h3 style="color: #0ea5e9; margin-bottom: 15px;">Full Model (12 Features)</h3>
                     <div style="margin: 10px 0;">
-                        <div style="color: #666; font-size: 13px;">Accuracy</div>
-                        <div style="font-size: 24px; font-weight: bold; color: #667eea;">93.75%</div>
+                        <div style="color: #94a3b8; font-size: 13px;">Accuracy</div>
+                        <div style="font-size: 24px; font-weight: bold; color: #0ea5e9; font-family: 'JetBrains Mono', monospace;">93.75%</div>
                     </div>
                     <div style="margin: 10px 0;">
-                        <div style="color: #666; font-size: 13px;">F1 Score</div>
-                        <div style="font-size: 20px; font-weight: bold; color: #667eea;">0.937</div>
+                        <div style="color: #94a3b8; font-size: 13px;">F1 Score</div>
+                        <div style="font-size: 20px; font-weight: bold; color: #0ea5e9; font-family: 'JetBrains Mono', monospace;">0.937</div>
                     </div>
                     <div style="margin: 10px 0;">
-                        <div style="color: #666; font-size: 13px;">Error Rate</div>
-                        <div style="font-size: 20px; font-weight: bold; color: #e53935;">6.25%</div>
+                        <div style="color: #94a3b8; font-size: 13px;">Error Rate</div>
+                        <div style="font-size: 20px; font-weight: bold; color: #ef4444; font-family: 'JetBrains Mono', monospace;">6.25%</div>
                     </div>
                 </div>
                 
-                <div style="background: #fff3e0; padding: 20px; border-radius: 8px; border-left: 4px solid #ff9800;">
-                    <h3 style="color: #e65100; margin-bottom: 15px;">⚡ Reduced Model (5 Features)</h3>
+                <div style="background: rgba(245, 158, 11, 0.1); padding: 20px; border-radius: 8px; border-left: 4px solid #f59e0b;">
+                    <h3 style="color: #fcd34d; margin-bottom: 15px;">Reduced Model (5 Features)</h3>
                     <div style="margin: 10px 0;">
-                        <div style="color: #666; font-size: 13px;">Accuracy</div>
-                        <div style="font-size: 24px; font-weight: bold; color: #ff9800;">87.5%</div>
+                        <div style="color: #94a3b8; font-size: 13px;">Accuracy</div>
+                        <div style="font-size: 24px; font-weight: bold; color: #fcd34d; font-family: 'JetBrains Mono', monospace;">87.5%</div>
                     </div>
                     <div style="margin: 10px 0;">
-                        <div style="color: #666; font-size: 13px;">F1 Score</div>
-                        <div style="font-size: 20px; font-weight: bold; color: #ff9800;">0.875</div>
+                        <div style="color: #94a3b8; font-size: 13px;">F1 Score</div>
+                        <div style="font-size: 20px; font-weight: bold; color: #fcd34d; font-family: 'JetBrains Mono', monospace;">0.875</div>
                     </div>
                     <div style="margin: 10px 0;">
-                        <div style="color: #666; font-size: 13px;">Error Rate</div>
-                        <div style="font-size: 20px; font-weight: bold; color: #e53935;">12.5%</div>
+                        <div style="color: #94a3b8; font-size: 13px;">Error Rate</div>
+                        <div style="font-size: 20px; font-weight: bold; color: #fca5a5; font-family: 'JetBrains Mono', monospace;">12.5%</div>
                     </div>
                 </div>
             </div>
             
             <div class="insight-box" style="margin-top: 20px;">
-                <strong>✨ Trade-off Analysis:</strong> 
+                <strong>Trade-off Analysis:</strong> 
                 The reduced model with 5 features sacrifices only 6.25% accuracy (93.75% → 87.5%) 
                 while reducing feature requirement by 58% (12 → 5). This is an excellent trade-off for 
                 practical deployment where simplicity matters.
@@ -526,11 +566,11 @@
                     {
                         label: 'Accuracy (%)',
                         data: accuracies,
-                        borderColor: '#667eea',
-                        backgroundColor: 'rgba(102, 126, 234, 0.1)',
+                        borderColor: '#0ea5e9',
+                        backgroundColor: 'rgba(14, 165, 233, 0.15)',
                         borderWidth: 3,
                         pointRadius: 5,
-                        pointBackgroundColor: '#667eea',
+                        pointBackgroundColor: '#0ea5e9',
                         pointBorderColor: '#fff',
                         pointBorderWidth: 2,
                         tension: 0.4,
@@ -539,15 +579,15 @@
                     {
                         label: 'F1 Score (%)',
                         data: f1Scores,
-                        borderColor: '#764ba2',
-                        backgroundColor: 'rgba(118, 75, 162, 0.05)',
-                        borderWidth: 2,
-                        borderDash: [5, 5],
-                        pointRadius: 4,
-                        pointBackgroundColor: '#764ba2',
+                        borderColor: '#f59e0b',
+                        backgroundColor: 'rgba(245, 158, 11, 0.15)',
+                        borderWidth: 3,
+                        pointRadius: 5,
+                        pointBackgroundColor: '#f59e0b',
                         pointBorderColor: '#fff',
                         pointBorderWidth: 2,
-                        tension: 0.4
+                        tension: 0.4,
+                        fill: false
                     }
                 ]
             },

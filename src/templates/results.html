@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>CKD Predictor — Results</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
     <script src="https://cdn.plot.ly/plotly-latest.min.js"></script>
     <style>
         * {
@@ -12,25 +13,55 @@
             box-sizing: border-box;
         }
         body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background: #f5f5f5;
-            padding: 20px;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, #0f172a 0%, #111827 100%);
+            min-height: 100vh;
+            padding: 24px;
+            background-attachment: fixed;
+        }
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: 
+                radial-gradient(circle at 20% 50%, rgba(14, 165, 233, 0.03) 0%, transparent 50%),
+                radial-gradient(circle at 80% 80%, rgba(16, 185, 129, 0.03) 0%, transparent 50%);
+            pointer-events: none;
+            z-index: 0;
         }
         .container {
+            position: relative;
+            z-index: 1;
             max-width: 1200px;
             margin: 0 auto;
         }
         header {
-            background: white;
-            padding: 20px;
-            border-radius: 8px;
-            margin-bottom: 20px;
-            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            background: rgba(15, 23, 42, 0.8);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(51, 65, 85, 0.3);
+            padding: 24px;
+            border-radius: 12px;
+            margin-bottom: 24px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
         }
         header a {
-            color: #667eea;
+            color: #0ea5e9;
             text-decoration: none;
             margin-right: 20px;
+            font-weight: 500;
+            transition: color 0.3s;
+        }
+        header a:hover {
+            color: #10b981;
+        }
+        h1 {
+            color: #f8fafc;
+            font-size: 28px;
+            font-weight: 700;
+            margin-top: 12px;
         }
         .grid {
             display: grid;
@@ -39,21 +70,29 @@
             margin-bottom: 20px;
         }
         .card {
-            background: white;
-            padding: 20px;
-            border-radius: 8px;
-            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            background: rgba(30, 41, 59, 0.6);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(51, 65, 85, 0.3);
+            padding: 24px;
+            border-radius: 12px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
         }
         h2 {
-            color: #333;
-            margin-bottom: 15px;
-            border-bottom: 2px solid #667eea;
-            padding-bottom: 10px;
+            color: #f8fafc;
+            margin-bottom: 16px;
+            border-bottom: 1px solid rgba(14, 165, 233, 0.2);
+            padding-bottom: 12px;
+            font-size: 16px;
+            font-weight: 600;
         }
         h3 {
-            color: #667eea;
-            margin-top: 15px;
-            margin-bottom: 10px;
+            color: #cbd5e1;
+            margin-top: 16px;
+            margin-bottom: 12px;
+            font-size: 13px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
         }
         table {
             width: 100%;
@@ -61,21 +100,29 @@
             margin-top: 10px;
         }
         th, td {
-            padding: 10px;
+            padding: 12px;
             text-align: left;
-            border-bottom: 1px solid #eee;
+            border-bottom: 1px solid rgba(51, 65, 85, 0.3);
         }
         th {
-            background: #f8f9fa;
+            background: rgba(15, 23, 42, 0.8);
             font-weight: 600;
-            color: #333;
+            color: #cbd5e1;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        td {
+            color: #cbd5e1;
+            font-size: 13px;
         }
         tr:hover {
-            background: #f8f9fa;
+            background: rgba(14, 165, 233, 0.05);
         }
         .metric-value {
+            font-family: 'JetBrains Mono', monospace;
             font-weight: 600;
-            color: #667eea;
+            color: #0ea5e9;
         }
         .feature-list {
             display: flex;
@@ -84,11 +131,13 @@
             margin-top: 10px;
         }
         .feature-tag {
-            background: #e8eaf6;
-            color: #667eea;
+            background: rgba(14, 165, 233, 0.15);
+            color: #0ea5e9;
             padding: 6px 12px;
-            border-radius: 20px;
+            border-radius: 6px;
             font-size: 12px;
+            border: 1px solid rgba(14, 165, 233, 0.2);
+            font-weight: 500;
         }
         .full-width {
             grid-column: 1 / -1;
@@ -105,15 +154,15 @@
         <header>
             <a href="/">← Home</a>
             <a href="/predict">Make Prediction</a>
-            <h1>📊 Training Results</h1>
+            <h1>Training Results</h1>
         </header>
         
         <div class="grid">
             <div class="card">
                 <h2>Best Algorithm</h2>
-                <p style="font-size: 14px; color: #666; margin-bottom: 10px;">
-                    <strong style="font-size: 24px; color: #667eea;">{{ results.best.name }}</strong><br>
-                    Selected based on highest accuracy
+                <p style="font-size: 13px; color: #cbd5e1; margin-bottom: 10px;">
+                    <strong style="font-size: 20px; color: #0ea5e9; font-family: 'JetBrains Mono', monospace;">{{ results.best.name }}</strong><br>
+                    <span style="font-size: 12px; color: #94a3b8; margin-top: 4px;">Selected based on highest accuracy</span>
                 </p>
                 
                 <h3>Metrics</h3>
@@ -147,8 +196,8 @@
                     </thead>
                     <tbody>
                         {% for name, metrics in results.models.items() %}
-                        <tr {% if name == results.best.name %}style="background: #e8eaf6;"{% endif %}>
-                            <td><strong>{{ name }}{% if name == results.best.name %} ✓{% endif %}</strong></td>
+                        <tr {% if name == results.best.name %}style="background: rgba(14, 165, 233, 0.1);"{% endif %}>
+                            <td><strong>{{ name }}{% if name == results.best.name %}{% endif %}</strong></td>
                             <td class="metric-value">{{ "%.4f"|format(metrics.accuracy) }}</td>
                             <td class="metric-value">{{ "%.4f"|format(metrics.f1) }}</td>
                         </tr>
@@ -159,7 +208,7 @@
             
             <div class="card full-width">
                 <h2>Feature Selection & Accuracy Comparison</h2>
-                <p style="color: #666; margin-bottom: 15px;">
+                <p style="color: #cbd5e1; margin-bottom: 15px; font-size: 13px;">
                     SelectKBest identified <strong>{{ results.best.retrained.reduced_feature_count }}</strong> 
                     top features out of <strong>{{ results.best.retrained.full_features|length }}</strong> total features
                 </p>
@@ -204,13 +253,12 @@
     </div>
     
     <script>
-        // Plot accuracy comparison
         const trace1 = {
             x: ['Full Features', 'Reduced Features'],
             y: [{{ results.best.retrained.accuracy_full }}, {{ results.best.retrained.accuracy_reduced }}],
             name: 'Accuracy',
             type: 'bar',
-            marker: {color: '#667eea'}
+            marker: {color: '#0ea5e9'}
         };
         
         const trace2 = {
@@ -218,17 +266,20 @@
             y: [{{ results.best.retrained.error_full }}, {{ results.best.retrained.error_reduced }}],
             name: 'Error Rate',
             type: 'bar',
-            marker: {color: '#dd8452'}
+            marker: {color: '#ef4444'}
         };
         
         const layout = {
             title: 'Accuracy vs Error Rate Comparison',
             barmode: 'group',
             yaxis: {title: 'Score', range: [0, 1]},
-            hovermode: 'x unified'
+            hovermode: 'x unified',
+            plot_bgcolor: 'rgba(15,23,42,0.6)',
+            paper_bgcolor: 'transparent',
+            font: {color: '#cbd5e1', family: "'Inter', sans-serif"}
         };
         
-        Plotly.newPlot('accuracyChart', [trace1, trace2], layout, {responsive: true});
+        Plotly.newPlot('accuracyChart', [trace1, trace2], layout, {responsive: true, displayModeBar: false});
     </script>
 </body>
 </html>

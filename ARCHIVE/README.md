@@ -1,16 +1,16 @@
 # CKD Predictor — Web & Desktop Application
 
-A comprehensive Chronic Kidney Disease (CKD) predictor system using machine learning with OCR capability to read blood test reports. Features include a Flask web app, desktop Tkinter GUI, and model training pipeline using the UCI CKD dataset.
+A comprehensive Chronic Kidney Disease (CKD) predictor system using machine learning. Features include a Flask web app, desktop Tkinter GUI, and model training pipeline using the UCI CKD dataset.
 
 ## Features
 
 - **Three ML Algorithms**: RandomForest, XGBoost, LogisticRegression
 - **Feature Selection**: SelectKBest to identify top predictive features
-- **OCR Integration**: Pytesseract to extract text from blood test report images
-- **Web Application**: Flask-based web interface with file upload and predictions
-- **Desktop App**: Enhanced Tkinter GUI with OCR and model inference
+- **Web Application**: Flask-based web interface with manual blood test input
+- **Desktop App**: Tkinter GUI with model inference
 - **Real Dataset**: UCI Chronic Kidney Disease dataset (400+ samples)
 - **Model Comparison**: Accuracy comparison between full and reduced feature sets
+- **Future Development**: OCR capability for automated blood test report reading (reserved for future enhancement)
 
 ## Project Structure
 
@@ -38,28 +38,6 @@ pt2/
 ### Prerequisites
 
 - Python 3.8+
-- Tesseract OCR installed (see below)
-
-### Tesseract OCR Setup
-
-**Windows:**
-1. Download installer from: https://github.com/UB-Mannheim/tesseract/wiki
-2. Install to `C:\Program Files\Tesseract-OCR`
-3. Python will auto-detect; if not, add to code:
-   ```python
-   import pytesseract
-   pytesseract.pytesseract.pytesseract_cmd = r'C:\Program Files\Tesseract-OCR\tesseract.exe'
-   ```
-
-**macOS:**
-```bash
-brew install tesseract
-```
-
-**Linux (Ubuntu/Debian):**
-```bash
-sudo apt-get install tesseract-ocr
-```
 
 ### Python Setup
 

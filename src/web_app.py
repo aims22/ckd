@@ -3,29 +3,24 @@ import json
 import numpy as np
 from flask import Flask, render_template, request, jsonify, send_from_directory
 from werkzeug.utils import secure_filename
-from ocr import extract_blood_values
 from predictor import CKDPredictor
 from suggestions import generate_health_suggestions, format_suggestions_html
 
 
 # ========== CKD PREDICTOR WEB APPLICATION ==========
-# TWO INPUT PATHWAYS FOR BLOOD TEST DATA:
+# MANUAL INPUT PATHWAY FOR BLOOD TEST DATA:
 # 
-# 1. OCR_UPLOAD (Route: /predict, POST)
-#    └─ User uploads physical blood test report image
-#    └─ OCR extracts values automatically (extract_blood_values)
-#    └─ Fast, error-proof, real-world workflow
-#    └─ Best for: Lab reports with clear printed text
-#
-# 2. MANUAL_INPUT (Route: /api/predict, POST)
+# MANUAL_INPUT (Route: /api/predict, POST)
 #    └─ User manually enters all blood test values via form
 #    └─ Full control over values, works without physical report
-#    └─ Supports all 12+ blood test fields (not just OCR-visible)
+#    └─ Supports all 12+ blood test fields
 #    └─ Best for: Quick health checks, incomplete reports, mobile users
 #
-# Both pathways feed into:
+# Data flow:
 #   └─ predictor.predict_both(X)  → CKD risk prediction (full + reduced features)
 #   └─ generate_health_suggestions() → Personalized suggestions for 5 key attributes
+#
+# NOTE: OCR functionality is disabled and reserved for future development
 # ============================================
 
 app = Flask(__name__)
@@ -65,99 +60,12 @@ def results_page():
         return "Results file not found. Run training first.", 404
 
 
-@app.route('/predict', methods=['GET', 'POST'])
+@app.route('/predict', methods=['GET'])
 def predict_page():
-    """INPUT PATHWAY #1: OCR IMAGE UPLOAD
+    """Make predictions - Manual input only.
     
-    Handles blood test report image uploads, extracts values via OCR,
-    and generates CKD predictions with health suggestions.
-    
-    Flow: Upload image → OCR extraction → Create feature vector → Predict → Suggest
-    Returns: JSON with blood_values, predictions, confidence, and HTML suggestions
+    NOTE: OCR functionality is disabled and reserved for future development.
     """
-    if request.method == 'POST':
-        # ===== OCR PATHWAY: IMAGE FILE PROCESSING =====
-        # User uploads physical blood test report image (JPG/PNG)
-        if 'file' not in request.files:
-            return jsonify({"error": "No file part"}), 400
-        
-        file = request.files['file']
-        if file.filename == '':
-            return jsonify({"error": "No selected file"}), 400
-        
-        if not predictor:
-            return jsonify({"error": "Models not loaded"}), 500
-        
-        try:
-            # Save file temporarily
-            filename = secure_filename(file.filename)
-            filepath = os.path.join(app.config['UPLOAD_FOLDER'], filename)
-            file.save(filepath)
-            
-            # ===== STEP 1: OCR EXTRACTION =====
-            # Automatically extract blood values from image
-            # Supports common lab report formats
-            blood_values = extract_blood_values(filepath)
-            
-            # Check if OCR extraction was successful
-            if not blood_values or len(blood_values) == 0:
-                print("⚠️  WARNING: OCR extraction returned no values")
-                os.remove(filepath)
-                return jsonify({
-                    "error": "OCR Extraction Failed",
-                    "message": "Could not extract blood values from image. Possible causes:",
-                    "causes": [
-                        "Tesseract OCR not installed on system",
-                        "Poor image quality or resolution",
-                        "Unsupported lab report format"
-                    ],
-                    "suggestion": "✅ Use the 'Manual Input' tab to enter blood test values directly",
-                    "install_link": "https://github.com/UB-Mannheim/tesseract/wiki"
-                }), 400
-            
-            print(f"✅ OCR extracted {len(blood_values)} blood test values")
-            
-            # ===== STEP 2: FEATURE MAPPING =====
-            # Map extracted values to model features
-            full_features = predictor.get_full_features()
-            X = np.zeros((1, len(full_features)))
-            
-            mapped_count = 0
-            for key, value in blood_values.items():
-                if key in full_features:
-                    idx = full_features.index(key)
-                    X[0, idx] = value
-                    mapped_count += 1
-            
-            # Add warning if only partially extracted
-            ocr_warning = None
-            if len(blood_values) < 5:
-                ocr_warning = f"⚠️  WARNING: Only {len(blood_values)} value(s) extracted from image. For accurate predictions, please use the Manual Input tab."
-                print(ocr_warning)
-            
-            # ===== STEP 3: PREDICTION =====
-            # Run both full-features and reduced-features models
-            results = predictor.predict_both(X)
-            results['blood_values'] = blood_values
-            
-            # Add OCR extraction warning if applicable
-            if len(blood_values) < 5:
-                results['ocr_warning'] = f"Only {len(blood_values)} values extracted from image. For better accuracy, use Manual Input tab."
-            
-            # ===== STEP 4: HEALTH SUGGESTIONS =====
-            # Generate suggestions based on 5 key attributes
-            suggestions = generate_health_suggestions(blood_values, results)
-            results['suggestions'] = suggestions
-            results['suggestions_html'] = format_suggestions_html(suggestions)
-            
-            # Clean up
-            os.remove(filepath)
-            
-            return jsonify(results)
-        
-        except Exception as e:
-            return jsonify({"error": str(e)}), 500
-    
     return render_template('predict.html')
 
 

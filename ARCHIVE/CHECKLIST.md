@@ -21,7 +21,7 @@ C:\Users\abuib\OneDrive\Desktop\pt2
 - [ ] `src/__init__.py` - Package marker
 - [ ] `src/train.py` - Training pipeline
 - [ ] `src/utils.py` - Data utilities
-- [ ] `src/ocr.py` - OCR extraction
+
 - [ ] `src/predictor.py` - Model inference
 - [ ] `src/gui.py` - Desktop app
 - [ ] `src/web_app.py` - Web app
@@ -33,7 +33,7 @@ C:\Users\abuib\OneDrive\Desktop\pt2
 
 ### Unit Tests (2 files)
 - [ ] `tests/test_pipeline.py` - Training tests
-- [ ] `tests/test_ocr.py` - OCR tests
+
 
 ---
 
@@ -45,9 +45,7 @@ C:\Users\abuib\OneDrive\Desktop\pt2
 - [ ] Created virtual environment (`.venv` folder exists)
 - [ ] Virtual environment activated (`.\.venv\Scripts\Activate.ps1`)
 
-### Step 2: Tesseract OCR
-- [ ] Downloaded Tesseract installer from GitHub
-- [ ] Installed to default location: `C:\Program Files\Tesseract-OCR`
+
 - [ ] Verified installation (`tesseract --version`)
 - [ ] Tesseract working in PowerShell
 
